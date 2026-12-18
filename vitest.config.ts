@@ -5,9 +5,9 @@ export default defineConfig({
     coverage: {
       enabled: true,
       reportsDirectory: './coverage',
-      reporter: ['text', 'lcov'],
-      include: ['src/**/*.{js,ts}', '!src/index.ts'],
-      exclude: ['**/*.test.{js,ts}', '**/node_modules/**']
+      reporter: ['text', 'html'],
+      include: ['src/**/*.{js,ts}'],
+      exclude: ['src/index.ts', '**/*.test.{js,ts}', '**/node_modules/**']
     }
   }
 });

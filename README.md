@@ -2,9 +2,7 @@
 
 **Ultra-lightweight permissions checking - literally check against an array of strings!**
 
-![Build Status](https://github.com/mikaelvesavuori/mikrovalid/workflows/main/badge.svg)
-
-[![codecov](https://codecov.io/gh/mikaelvesavuori/mikropermit/graph/badge.svg?token=35Q5GNYYYU)](https://codecov.io/gh/mikaelvesavuori/mikropermit)
+![Build Status](https://github.com/mikaelvesavuori/mikropermit/workflows/main/badge.svg)
 
 When you're building systems you'll perhaps end up with needing some kind of permissions checking. Why make it harder than it is? MikroPermit is your friend:
 
@@ -57,6 +55,10 @@ permit.setPermissions(permissions);
 const permit = new MikroPermit();
 const result = permit.has(); // Returns the list of permissions
 ```
+
+### Immutability guarantees
+
+Permissions provided to the constructor or `setPermissions()` are copied, and both `has()` and the `permissions` getter return copies — so nothing you receive can be used to mutate or expand the instance's permissions. Permission checks run against a deduplicated set.
 
 ## License
 

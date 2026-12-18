@@ -1,18 +1,26 @@
 {
   "name": "mikropermit",
   "description": "Ultra-lightweight permissions checking",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Mikael Vesavuori",
   "license": "MIT",
   "type": "module",
-  "main": "lib/index.cjs",
-  "module": "lib/index.js",
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "require": "./lib/index.cjs",
-      "import": "./lib/index.js"
+      "import": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      },
+      "require": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/index.cjs"
+      }
     }
   },
+  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mikaelvesavuori/mikropermit.git"
@@ -25,31 +33,31 @@
   },
   "homepage": "https://github.com/mikaelvesavuori/mikropermit#readme",
   "files": [
-    "/lib",
-    "!/lib/**/*.map",
-    "!/tests"
+    "/lib"
   ],
   "scripts": {
-    "test": "npx vitest run --coverage",
-    "test:watch": "npx vitest",
-    "build": "npm run clean && tsup src --format esm,cjs --dts && mv dist lib",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "build": "npm run clean && tsup src/index.ts --format esm,cjs --dts && mv dist lib",
     "clean": "rm -rf lib && rm -rf dist",
-    "lint": "npx @biomejs/biome check --write ./src && npx @biomejs/biome check --write ./tests",
+    "lint": "biome check ./src ./tests",
+    "lint:fix": "biome check --write ./src ./tests",
+    "typecheck": "tsc --noEmit",
     "package": "npm pack",
     "prepublishOnly": "npm run build",
     "prepare": "husky",
     "docs": "npm run docs:clean && npm run docs:typedoc",
     "docs:clean": "rm -rf docs",
-    "docs:typedoc": "npx typedoc --entryPoints src --entryPointStrategy expand --exclude '**/*+(test).ts' --externalPattern 'node_modules/**/*' --excludeExternals --out docs/"
+    "docs:typedoc": "typedoc --entryPoints src --entryPointStrategy expand --exclude '**/*+(test).ts' --externalPattern 'node_modules/**/*' --excludeExternals --out docs/"
   },
   "devDependencies": {
-    "@biomejs/biome": "1",
-    "@types/node": "22",
-    "@vitest/coverage-v8": "2",
-    "husky": "9",
-    "tsup": "8",
-    "typescript": "5",
-    "typedoc": "0",
-    "vitest": "2"
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "husky": "^9.1.7",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "typedoc": "^0.28.20",
+    "vitest": "^5.1.2"
   }
 }

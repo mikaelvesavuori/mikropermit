@@ -43,6 +43,53 @@ describe('Initialization', () => {
   });
 });
 
+describe('Encapsulation', () => {
+  test('It should not be affected by mutations of the array passed to the constructor', () => {
+    const input = ['system.entity.action0'];
+    const permit = new MikroPermit(input);
+
+    input.push('system.entity.action1');
+
+    expect(permit.has()).toEqual(['system.entity.action0']);
+    expect(permit.can('system.entity.action1')).toBe(false);
+  });
+
+  test('It should not be affected by mutations of the array passed to setPermissions', () => {
+    const input = ['system.entity.action0'];
+    const permit = new MikroPermit();
+    permit.setPermissions(input);
+
+    input.push('system.entity.action1');
+
+    expect(permit.has()).toEqual(['system.entity.action0']);
+    expect(permit.can('system.entity.action1')).toBe(false);
+  });
+
+  test('Mutating the array returned by has() should not grant permissions', () => {
+    const permit = new MikroPermit(permissions);
+
+    const leaked = permit.has();
+    leaked.push('system.entity.action999');
+
+    expect(permit.can('system.entity.action999')).toBe(false);
+  });
+
+  test('Mutating the permissions getter result should not grant permissions', () => {
+    const permit = new MikroPermit(permissions);
+
+    const leaked = permit.permissions;
+    leaked.push('system.entity.action999');
+
+    expect(permit.can('system.entity.action999')).toBe(false);
+  });
+
+  test('It should deduplicate permissions', () => {
+    const permit = new MikroPermit(['a', 'a', 'b']);
+
+    expect(permit.has()).toEqual(['a', 'b']);
+  });
+});
+
 describe('Check single permissions', () => {
   test('It should return true for a permission that the instance has', () => {
     const expected = true;
@@ -68,6 +115,12 @@ describe('Check multiple permissions', () => {
 
     const result = permit.can([permissions[0], permissions[6]]);
     expect(result).toBe(expected);
+  });
+
+  test('It should return true for an empty set of permissions', () => {
+    const permit = new MikroPermit(permissions);
+
+    expect(permit.can([])).toBe(true);
   });
 
   test('It should return false for multiple permissions that the instance does not have', () => {

@@ -1,9 +1,9 @@
 /**
- * @description MikroPermits is an extremely lightweight
+ * @description MikroPermit is an extremely lightweight
  * way of checking if an entity has a permission.
  *
  * The checking is done purely as positive string-matching
- * from an array of strings, so you'll need to provide MikroPermit
+ * from a set of strings, so you'll need to provide MikroPermit
  * with a set of permission strings before you start checking.
  *
  * @example
@@ -17,35 +17,46 @@
  *  permit.can(['user.profile.get', 'user.profile.update']); // false, partial match means failure
  */
 export class MikroPermit {
-  permissions: string[] = [];
+  #permissions: Set<string>;
 
   constructor(permissions?: string[]) {
-    if (permissions) this.setPermissions(permissions);
+    this.#permissions = new Set(permissions);
+  }
+
+  /**
+   * @description The allowed permissions.
+   * Returns a copy, so mutating the result does not grant permissions.
+   */
+  public get permissions(): string[] {
+    return [...this.#permissions];
   }
 
   /**
    * @description Set the allowed permissions.
+   * The provided array is copied, so later mutations of it have no effect.
    */
-  public setPermissions(permissions: string[]) {
-    this.permissions = permissions;
+  public setPermissions(permissions: string[]): void {
+    this.#permissions = new Set(permissions);
   }
 
   /**
    * @description Is the provided permission allowed?
+   * Passing an array requires every listed permission to be allowed
+   * (an empty array evaluates to true).
    */
-  public can(permissions: string | string[]) {
-    if (typeof permissions === 'string')
-      return this.permissions.includes(permissions);
+  public can(permissions: string | string[]): boolean {
+    if (typeof permissions === 'string') {
+      return this.#permissions.has(permissions);
+    }
 
-    return permissions.every((permission) =>
-      this.permissions.includes(permission)
-    );
+    return permissions.every((permission) => this.#permissions.has(permission));
   }
 
   /**
    * @description Return all permissions.
+   * Returns a copy, so mutating the result does not grant permissions.
    */
-  public has() {
-    return this.permissions;
+  public has(): string[] {
+    return [...this.#permissions];
   }
 }
